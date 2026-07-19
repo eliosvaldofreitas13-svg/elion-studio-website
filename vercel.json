@@ -1,0 +1,29 @@
+{
+  "cleanUrls": true,
+  "rewrites": [
+    {
+      "source": "/triagem",
+      "destination": "https://elion-studio-triagem.vercel.app/demo"
+    },
+    {
+      "source": "/triagem/:path*",
+      "destination": "https://elion-studio-triagem.vercel.app/:path*"
+    },
+    {
+      "source": "/_next/:path*",
+      "destination": "https://elion-studio-triagem.vercel.app/_next/:path*"
+    },
+    {
+      "source": "/api/:path*",
+      "destination": "https://elion-studio-triagem.vercel.app/api/:path*"
+    },
+    {
+      "source": "/hero-novo.mp4",
+      "destination": "https://elion-studio-triagem.vercel.app/hero-novo.mp4"
+    },
+    {
+      "source": "/triagem-novo.mp4",
+      "destination": "https://elion-studio-triagem.vercel.app/triagem-novo.mp4"
+    }
+  ]
+}
