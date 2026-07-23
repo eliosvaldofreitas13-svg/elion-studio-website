@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Playfair_Display, Space_Grotesk } from "next/font/google";
 import "./globals.css";
 import ClientLayout from "@/components/ClientLayout";
+import { StructuredData } from "@/components/seo/structured-data";
 
 const playfair = Playfair_Display({
   subsets: ["latin"],
@@ -19,14 +20,14 @@ const spaceGrotesk = Space_Grotesk({
 });
 
 export const metadata: Metadata = {
-  title: "Elion Studio — Design & Tecnologia com Identidade",
+  title: "ELION Studio — Agência de Automação & IA com Alma Humana",
   description:
-    "Não fazemos sites. Criamos identidades digitais. Software que respira a história da sua empresa — design, automação e IA com alma humana.",
+    "Criação de websites premium em Next.js 16, agentes de Inteligência Artificial para atendimento 24/7 no WhatsApp e automação n8n para empresas com história.",
   openGraph: {
-    title: "Elion Studio — Design & Tecnologia com Identidade",
-    description: "Software feito com alma. Para empresas com história.",
+    title: "ELION Studio — IA com Alma Humana",
+    description: "Websites e automações construídos para marcas que recusam o genérico.",
     url: "https://website-five-eta-uhuvfiu3gp.vercel.app",
-    siteName: "Elion Studio",
+    siteName: "ELION Studio",
     locale: "pt_PT",
     type: "website",
   },
@@ -42,7 +43,10 @@ export default function RootLayout({
       lang="pt"
       className={`${playfair.variable} ${spaceGrotesk.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-cream text-ink">
+      <head>
+        <StructuredData />
+      </head>
+      <body className="min-h-full flex flex-col bg-ink text-cream">
         <ClientLayout>{children}</ClientLayout>
       </body>
     </html>

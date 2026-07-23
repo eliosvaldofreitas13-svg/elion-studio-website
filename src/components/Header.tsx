@@ -1,9 +1,10 @@
-'use client'
+'use client';
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { useLanguage } from '@/context/LanguageContext';
-import { Menu, X } from 'lucide-react';
+import { Menu, X, ArrowRight, Sparkles } from 'lucide-react';
 
 interface HeaderProps {
   onOpenContact: () => void;
@@ -22,140 +23,119 @@ export default function Header({ onOpenContact }: HeaderProps) {
 
   return (
     <>
-      {/* ── Floating pill nav — desktop ── */}
+      {/* ── DESKTOP FLOATING GLASS PILL NAVBAR ── */}
       <header
-        className={`fixed top-5 left-1/2 z-50 -translate-x-1/2 hidden md:flex items-center gap-6 px-5 h-13 rounded-full transition-all duration-500
+        className={`fixed top-6 left-1/2 z-50 -translate-x-1/2 hidden md:flex items-center justify-between gap-6 px-6 h-14 rounded-full transition-all duration-500
           ${isScrolled
-            ? 'bg-ink/85 border border-cream/10 backdrop-blur-xl shadow-[0_8px_40px_rgba(0,0,0,0.4)]'
-            : 'bg-ink/50 border border-cream/[0.07] backdrop-blur-md shadow-[0_4px_20px_rgba(0,0,0,0.25)]'
+            ? 'bg-ink/85 border border-gold/30 backdrop-blur-2xl shadow-[0_12px_40px_rgba(0,0,0,0.6)]'
+            : 'bg-ink/60 border border-white/10 backdrop-blur-md shadow-[0_6px_24px_rgba(0,0,0,0.3)]'
           }`}
-        style={{ minWidth: 'min(560px, 90vw)' }}
+        style={{ width: 'min(980px, 92vw)' }}
       >
-        {/* Logo */}
-        <Link href="/" className="flex items-center gap-1.5 shrink-0">
-          <span className="font-display font-bold text-xl tracking-widest text-cream leading-none">
-            elion
-          </span>
-          <span
-            className="inline-block w-1.5 h-1.5 rounded-full bg-gold"
-            style={{ marginTop: '-6px' }}
-          />
+        {/* BRAND LOGO */}
+        <Link href="/" className="flex items-center gap-3 group shrink-0">
+          <div className="relative w-7 h-7 transition-transform duration-300 group-hover:scale-110">
+            <Image 
+              src="/elion-simbolo.svg" 
+              alt="Elion Studio Logo" 
+              width={28} 
+              height={28} 
+              className="object-contain"
+            />
+          </div>
+          <div className="flex items-baseline gap-1.5">
+            <span className="font-display font-bold text-xl tracking-widest text-cream uppercase group-hover:text-gold transition-colors">
+              ELION
+            </span>
+            <span className="font-sans text-[9px] uppercase tracking-[0.2em] text-gold font-bold">
+              Studio
+            </span>
+          </div>
         </Link>
 
-        {/* Divider */}
-        <span className="h-4 w-px bg-cream/10 shrink-0" />
+        {/* NAVIGATION LINKS */}
+        <nav className="hidden lg:flex items-center gap-6 font-sans text-[11px] font-semibold uppercase tracking-widest text-cream/70">
+          <a href="#manifesto" className="hover:text-gold transition-colors">Manifesto</a>
+          <a href="#processo" className="hover:text-gold transition-colors">Processo</a>
+          <a href="#portfolio" className="hover:text-gold transition-colors">Portfólio</a>
+          <a href="#servicos" className="hover:text-gold transition-colors">Serviços</a>
+          <a href="#contacto" className="hover:text-gold transition-colors">Contacto</a>
+        </nav>
 
-        {/* Language */}
-        <div className="flex items-center gap-2 font-sans text-[10px] font-semibold tracking-[0.15em] uppercase shrink-0">
-          <button
-            onClick={() => setLanguage('pt')}
-            className={`cursor-pointer transition-colors ${language === 'pt' ? 'text-cream' : 'text-cream/30 hover:text-cream/60'}`}
+        {/* RIGHT CONTROLS & CTAS */}
+        <div className="flex items-center gap-4 shrink-0">
+          {/* LANGUAGE SWITCHER */}
+          <div className="flex items-center gap-1.5 font-sans text-[10px] font-bold tracking-wider uppercase text-cream/40 bg-cream/5 px-2.5 py-1 rounded-full border border-cream/10">
+            <button
+              onClick={() => setLanguage('pt')}
+              className={`cursor-pointer transition-colors ${language === 'pt' ? 'text-gold font-extrabold' : 'hover:text-cream'}`}
+            >
+              PT
+            </button>
+            <span>/</span>
+            <button
+              onClick={() => setLanguage('en')}
+              className={`cursor-pointer transition-colors ${language === 'en' ? 'text-gold font-extrabold' : 'hover:text-cream'}`}
+            >
+              EN
+            </button>
+          </div>
+
+          {/* CRM LINK */}
+          <a
+            href="http://localhost:8080"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="hidden sm:inline-flex items-center gap-1 font-sans text-[10px] font-bold tracking-widest uppercase text-gold hover:text-gold-light transition-colors"
           >
-            PT
-          </button>
-          <span className="text-cream/15">|</span>
+            <Sparkles className="h-3 w-3" />
+            <span>CRM</span>
+          </a>
+
+          {/* MAIN CTA BUTTON */}
           <button
-            onClick={() => setLanguage('en')}
-            className={`cursor-pointer transition-colors ${language === 'en' ? 'text-cream' : 'text-cream/30 hover:text-cream/60'}`}
+            onClick={onOpenContact}
+            className="group cursor-pointer inline-flex items-center gap-2 font-sans text-[10px] font-bold tracking-[0.2em] uppercase text-ink bg-gold px-4.5 py-2 rounded-full transition-all duration-300 hover:bg-gold-light hover:scale-105 active:scale-95 shadow-lg shadow-gold/20"
           >
-            EN
+            <span>{t('Iniciar Diálogo', 'Start Dialogue')}</span>
+            <ArrowRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-0.5" />
           </button>
         </div>
-
-        {/* Divider */}
-        <span className="flex-1" />
-
-        {/* Triagem link */}
-        <Link
-          href="/triagem"
-          className="font-sans text-[10px] font-semibold tracking-[0.15em] uppercase text-cream/50 hover:text-cream transition-colors shrink-0"
-        >
-          {t('Triagem', 'Triage')}
-        </Link>
-
-        {/* Divider */}
-        <span className="h-4 w-px bg-cream/10 shrink-0" />
-
-        {/* CTA */}
-        <button
-          onClick={onOpenContact}
-          className="cursor-pointer inline-flex items-center gap-1.5 font-sans text-[10px] font-bold tracking-[0.15em] uppercase text-ink bg-gold px-5 py-2 rounded-full transition-all duration-300 hover:bg-gold-light hover:shadow-[0_4px_20px_rgba(201,165,90,0.4)] shrink-0"
-          style={{ color: '#0A0907' }}
-        >
-          {t('Iniciar Projeto', 'Start Project')}
-          <span>→</span>
-        </button>
       </header>
 
-      {/* ── Mobile header ── */}
-      <header className="md:hidden fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-5 h-16
-        bg-ink/90 border-b border-cream/[0.06] backdrop-blur-xl">
-        <Link href="/" className="flex items-center gap-1.5">
-          <span className="font-display font-bold text-xl tracking-widest text-cream leading-none">
-            elion
-          </span>
-          <span
-            className="inline-block w-1.5 h-1.5 rounded-full bg-gold"
-            style={{ marginTop: '-6px' }}
-          />
+      {/* ── MOBILE NAVBAR ── */}
+      <header className="md:hidden fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-5 h-16 bg-ink/95 border-b border-cream/10 backdrop-blur-2xl">
+        <Link href="/" className="flex items-center gap-2">
+          <Image src="/elion-simbolo.svg" alt="Elion Studio Logo" width={24} height={24} />
+          <span className="font-display font-bold text-lg tracking-widest text-cream uppercase">ELION STUDIO</span>
         </Link>
 
         <button
           onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-          className="p-2 cursor-pointer text-cream/70 hover:text-cream transition-colors"
-          aria-label="Menu"
+          className="p-2 cursor-pointer text-cream/80 hover:text-cream"
+          aria-label="Toggle Menu"
         >
-          {isMobileMenuOpen ? <X size={22} /> : <Menu size={22} />}
+          {isMobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
         </button>
       </header>
 
-      {/* ── Mobile slide-down menu ── */}
+      {/* ── MOBILE SLIDE-DOWN MENU ── */}
       <div
-        className={`md:hidden fixed inset-0 z-40 flex flex-col items-center justify-center gap-10
-          bg-ink/97 backdrop-blur-2xl transition-all duration-400
+        className={`md:hidden fixed inset-0 z-40 flex flex-col items-center justify-center gap-8 bg-ink/98 backdrop-blur-3xl transition-all duration-500
           ${isMobileMenuOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'}`}
       >
-        <Link
-          href="/"
-          onClick={() => setIsMobileMenuOpen(false)}
-          className="font-display text-3xl text-cream"
-        >
-          {t('Início', 'Home')}
-        </Link>
-        <Link
-          href="/triagem"
-          onClick={() => setIsMobileMenuOpen(false)}
-          className="font-display text-3xl text-cream/60 hover:text-cream transition-colors"
-        >
-          {t('Triagem', 'Triage')}
-        </Link>
-
+        <a href="#manifesto" onClick={() => setIsMobileMenuOpen(false)} className="font-display text-2xl text-cream hover:text-gold">Manifesto</a>
+        <a href="#processo" onClick={() => setIsMobileMenuOpen(false)} className="font-display text-2xl text-cream hover:text-gold">Processo</a>
+        <a href="#portfolio" onClick={() => setIsMobileMenuOpen(false)} className="font-display text-2xl text-cream hover:text-gold">Portfólio</a>
+        <a href="#servicos" onClick={() => setIsMobileMenuOpen(false)} className="font-display text-2xl text-cream hover:text-gold">Serviços</a>
+        <a href="#contacto" onClick={() => setIsMobileMenuOpen(false)} className="font-display text-2xl text-cream hover:text-gold">Contacto</a>
+        
         <button
-          onClick={() => {
-            setIsMobileMenuOpen(false);
-            onOpenContact();
-          }}
-          className="font-sans text-xs font-bold tracking-widest uppercase text-ink bg-gold px-8 py-4 rounded-full cursor-pointer mt-4"
-          style={{ color: '#0A0907' }}
+          onClick={() => { setIsMobileMenuOpen(false); onOpenContact(); }}
+          className="font-sans text-xs font-bold tracking-widest uppercase text-ink bg-gold px-8 py-4 rounded-full shadow-xl mt-4"
         >
-          {t('Iniciar Projeto', 'Start Project')} →
+          {t('Iniciar Diálogo Autoral', 'Start Authorial Dialogue')} →
         </button>
-
-        <div className="flex items-center gap-4 font-sans text-xs font-semibold tracking-widest uppercase">
-          <button
-            onClick={() => setLanguage('pt')}
-            className={`cursor-pointer ${language === 'pt' ? 'text-cream' : 'text-cream/30'}`}
-          >
-            PT
-          </button>
-          <span className="text-cream/15">|</span>
-          <button
-            onClick={() => setLanguage('en')}
-            className={`cursor-pointer ${language === 'en' ? 'text-cream' : 'text-cream/30'}`}
-          >
-            EN
-          </button>
-        </div>
       </div>
     </>
   );
