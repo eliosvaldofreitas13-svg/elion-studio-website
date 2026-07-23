@@ -1,137 +1,119 @@
 'use client';
 
-import React, { useState, useRef, MouseEvent } from 'react';
-import { Sparkles, Eye, Award } from 'lucide-react';
+import React, { useRef, useState } from 'react';
+import { ArrowUpRight } from 'lucide-react';
 
 interface CurationLensProps {
+  editionTag?: string;
   title: string;
-  category: string;
+  category?: string;
   description: string;
-  rawAiText: string;
-  curatedText: string;
-  rawAiImage?: string;
-  curatedImage?: string;
-  metrics?: string;
+  promptText?: string;
+  rawDraftText?: string;
+  liveUrl?: string;
   className?: string;
 }
 
 export function CurationLens({
+  editionTag = "Edição Limitada",
   title,
   category,
   description,
-  rawAiText,
-  curatedText,
-  rawAiImage,
-  curatedImage,
-  metrics = "100% Curadoria Editorial",
+  promptText = "Generate editorial layout for prestige press...",
+  rawDraftText = "[Uncurated AI Block Structure Generated]",
+  liveUrl,
   className = "",
 }: CurationLensProps) {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const [mousePos, setMousePos] = useState({ x: 50, y: 50 });
-  const [isHovered, setIsHovered] = useState(false);
+  const wrapperRef = useRef<HTMLDivElement>(null);
+  const [clipPath, setClipPath] = useState("polygon(0 0, 100% 0, 100% 100%, 0 100%)");
 
-  const handleMouseMove = (e: MouseEvent<HTMLDivElement>) => {
-    if (!containerRef.current) return;
-    const rect = containerRef.current.getBoundingClientRect();
-    const x = ((e.clientX - rect.left) / rect.width) * 100;
-    const y = ((e.clientY - rect.top) / rect.height) * 100;
-    setMousePos({ x, y });
+  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (!wrapperRef.current) return;
+    const rect = wrapperRef.current.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    setClipPath(`polygon(${x}px 0, 100% 0, 100% 100%, ${x}px 100%)`);
+  };
+
+  const handleMouseLeave = () => {
+    setClipPath("polygon(0 0, 100% 0, 100% 100%, 0 100%)");
   };
 
   return (
     <div
-      ref={containerRef}
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
+      ref={wrapperRef}
       onMouseMove={handleMouseMove}
-      className={`relative overflow-hidden rounded-sm border border-cream/10 bg-ink-soft group ${className}`}
-      style={{ minHeight: '420px' }}
+      onMouseLeave={handleMouseLeave}
+      className={`curation-wrapper relative overflow-hidden group cursor-none w-full min-h-[460px] rounded-sm border border-[#C5A059]/20 bg-[#0A0A0B] ${className}`}
     >
-      {/* ── CAMADA 1: DESIGN CURADO HUMANO (BASE/DIREITA) ── */}
-      <div className="absolute inset-0 p-8 flex flex-col justify-between z-0 bg-gradient-to-br from-ink-soft via-[#12110F] to-ink">
-        <div className="flex items-start justify-between">
-          <div>
-            <span className="font-sans text-[10px] uppercase tracking-[0.25em] text-gold font-bold flex items-center gap-1.5 mb-2">
-              <Award size={12} className="text-gold" />
-              {category} · {metrics}
-            </span>
-            <h3 className="font-display text-2xl md:text-3xl font-bold text-cream tracking-tight">
-              {title}
-            </h3>
+      {/* CAMADA 1: O PROMPT / SAÍDA BRUTA DA IA (FUNDO) */}
+      <div className="absolute inset-0 bg-[#060709] p-8 font-mono text-xs text-emerald-400/90 flex flex-col justify-center select-none">
+        <p className="mb-2 text-emerald-500/60">&gt; PROMPT_INPUT: {promptText}</p>
+        <p className="mb-4 font-bold text-emerald-300">&gt; RAW_OUTPUT: {rawDraftText}</p>
+
+        <div className="border border-emerald-500/20 bg-emerald-950/20 p-6 rounded space-y-2">
+          <div className="text-[10px] uppercase text-emerald-500/60 font-bold">// ESTRUTURA SINTÉTICA SEM CURADORIA</div>
+          <div className="h-3 w-3/4 bg-emerald-500/20 rounded" />
+          <div className="h-3 w-1/2 bg-emerald-500/20 rounded" />
+          <div className="h-3 w-2/3 bg-emerald-500/20 rounded" />
+          <div className="mt-4 inline-block text-[10px] text-emerald-400 border border-emerald-500/30 px-2 py-1">
+            SYSTEM_DRAFT_V1.0
           </div>
-          <span className="font-sans text-[10px] uppercase tracking-widest px-2.5 py-1 rounded-full border border-gold/30 text-gold bg-gold/5">
-            Design Curado
-          </span>
         </div>
 
-        {/* Visual Content / Preview */}
-        <div className="my-6 p-6 rounded border border-cream/10 bg-ink/60 backdrop-blur-sm">
-          <p className="font-display italic text-lg md:text-xl text-cream/90 leading-relaxed mb-3">
-            "{curatedText}"
-          </p>
-          <p className="font-sans text-xs text-cream/50 leading-relaxed">
+        <div className="mt-6 text-[10px] text-emerald-500/40 uppercase tracking-widest flex items-center justify-between border-t border-emerald-500/10 pt-4">
+          <span>Algoritmo Sem Polimento</span>
+          <span>Mova o rato para a direita para revelar a IA Bruta</span>
+        </div>
+      </div>
+
+      {/* CAMADA 2: O DESIGN HUMANO REFINADO (FRENTE COM CLIP-PATH) */}
+      <div
+        style={{ clipPath }}
+        className="absolute inset-0 bg-[#0A0A0B] p-10 flex flex-col justify-between border-l border-[#C5A059]/30 transition-all duration-75 select-none"
+      >
+        <div>
+          <div className="flex items-center justify-between mb-4">
+            <span className="text-[#C5A059] font-display italic text-sm tracking-wider">
+              {editionTag}
+            </span>
+            {category && (
+              <span className="font-sans text-[10px] uppercase tracking-[0.2em] text-[#8C8C88] border border-[#E6E6E1]/10 px-2.5 py-1">
+                {category}
+              </span>
+            )}
+          </div>
+
+          <h3 className="font-display text-3xl md:text-4xl text-[#E6E6E1] font-bold tracking-tight leading-tight mb-4">
+            {title}
+          </h3>
+
+          <p className="font-sans text-[#8C8C88] text-sm leading-relaxed max-w-lg font-light">
             {description}
           </p>
         </div>
 
-        <div className="flex items-center justify-between text-[11px] font-sans text-cream/40 border-t border-cream/5 pt-4">
-          <span>Lapidação Editorial & Branding Autoral</span>
-          <span className="text-gold font-medium">Elion Studio Craft</span>
-        </div>
-      </div>
-
-      {/* ── CAMADA 2: IA BRUTA (REVELADA PELA LENTE / CLIP-PATH) ── */}
-      <div
-        className="absolute inset-0 p-8 flex flex-col justify-between z-10 bg-[#06080D] transition-opacity duration-300 pointer-events-none"
-        style={{
-          clipPath: isHovered
-            ? `circle(140px at ${mousePos.x}% ${mousePos.y}%)`
-            : `circle(0px at 50% 50%)`,
-          border: '1px solid rgba(59, 130, 246, 0.4)',
-        }}
-      >
-        <div className="flex items-start justify-between opacity-80">
-          <div>
-            <span className="font-mono text-[10px] uppercase tracking-widest text-blue-400 font-bold flex items-center gap-1.5 mb-2">
-              <Sparkles size={12} />
-              SAÍDA BRUTA DA IA (RAW GENERATION)
-            </span>
-            <h3 className="font-mono text-2xl font-bold text-blue-200 tracking-tight">
-              {title} [v0.1_raw]
-            </h3>
-          </div>
-          <span className="font-mono text-[9px] uppercase px-2 py-0.5 rounded border border-blue-500/40 text-blue-400 bg-blue-950/40">
-            Prompt Output
+        <div className="flex items-center justify-between border-t border-[#E6E6E1]/10 pt-6">
+          <span className="font-sans text-xs text-[#E6E6E1]/60">
+            Design curado com tipografia sob medida e espaçamento editorial clássico.
           </span>
-        </div>
 
-        {/* Raw AI Content */}
-        <div className="my-6 p-6 rounded border border-blue-500/20 bg-blue-950/20 font-mono text-xs text-blue-300 leading-relaxed">
-          <div className="text-[10px] text-blue-400/60 mb-2">// Raw text snippet before human refinement</div>
-          "{rawAiText}"
-        </div>
-
-        <div className="flex items-center justify-between text-[10px] font-mono text-blue-400/60 border-t border-blue-500/10 pt-4">
-          <span>Algoritmo Sem Calibragem Humana</span>
-          <span>Modelo Generativo Bruto</span>
+          {liveUrl && liveUrl !== "#" ? (
+            <a
+              href={liveUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 text-xs font-sans text-[#C5A059] hover:text-[#D8B36C] transition-colors uppercase tracking-widest font-bold"
+            >
+              <span>Ao Vivo</span>
+              <ArrowUpRight size={14} />
+            </a>
+          ) : (
+            <span className="font-sans text-[10px] uppercase tracking-widest text-[#C5A059]">
+              Elion Craft
+            </span>
+          )}
         </div>
       </div>
-
-      {/* ── BADGE DE LENTE DE CURADORIA ── */}
-      {isHovered && (
-        <div
-          className="absolute pointer-events-none z-30 flex items-center gap-2 px-3 py-1.5 rounded-full bg-gold text-ink text-[10px] font-sans font-bold tracking-widest uppercase shadow-2xl transition-transform duration-75"
-          style={{
-            left: `${mousePos.x}%`,
-            top: `${mousePos.y}%`,
-            transform: 'translate(-50%, -140%)',
-            boxShadow: '0 10px 30px rgba(0,0,0,0.8), 0 0 15px rgba(197,160,89,0.5)',
-          }}
-        >
-          <Eye size={12} />
-          <span>Lente de Curadoria Humana</span>
-        </div>
-      )}
     </div>
   );
 }
